@@ -1,0 +1,1276 @@
+openapi: 3.0.3
+info:
+  title: API bus-app
+  version: 1.0.0
+  description: 'Gestion des transports et réservations (thème 11). Comptes de test
+    : admin@busapp.bi / Admin123! et ali@busapp.bi / User1234!'
+servers:
+- url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentification
+      summary: Inscription
+      responses:
+        '201':
+          description: Créé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '429':
+          description: Trop de tentatives
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+            example:
+              fullName: Jean Ndayishimiye
+              email: jean@exemple.bi
+              password: Secret123
+  /auth/login:
+    post:
+      tags:
+      - Authentification
+      summary: Connexion (renvoie un jeton JWT)
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '422':
+          description: Données invalides
+        '429':
+          description: Trop de tentatives
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+            example:
+              email: admin@busapp.bi
+              password: Admin123!
+  /auth/logout:
+    post:
+      tags:
+      - Authentification
+      summary: Déconnexion (invalide les jetons) [connecté]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '500':
+          description: Erreur serveur
+      security:
+      - bearerAuth: []
+  /auth/me:
+    get:
+      tags:
+      - Authentification
+      summary: Profil connecté [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '500':
+          description: Erreur serveur
+      security:
+      - bearerAuth: []
+  /stations:
+    get:
+      tags:
+      - Stations
+      summary: Lister les stations
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: &id001
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: &id002
+          type: string
+      - name: city
+        in: query
+        required: false
+        schema: *id002
+    post:
+      tags:
+      - Stations
+      summary: Créer [administrateur]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                city:
+                  type: string
+                address:
+                  type: string
+            example: &id003
+              name: Gare de Makamba
+              city: Makamba
+              address: Centre-ville
+      security:
+      - bearerAuth: []
+  /stations/{id}:
+    get:
+      tags:
+      - Stations
+      summary: Consulter un élément
+      responses:
+        '200':
+          description: Succès
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+    put:
+      tags:
+      - Stations
+      summary: Modifier [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                city:
+                  type: string
+                address:
+                  type: string
+            example: *id003
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Stations
+      summary: Supprimer [administrateur]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /lines:
+    get:
+      tags:
+      - Lignes
+      summary: Lister les lignes
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: *id002
+    post:
+      tags:
+      - Lignes
+      summary: Créer [administrateur]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                pricePerKm:
+                  type: integer
+                stops:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      stationId:
+                        type: integer
+                      distanceKm:
+                        type: integer
+                      minutesFromStart:
+                        type: integer
+            example: &id004
+              code: L9
+              name: Bujumbura - Rumonge
+              pricePerKm: 100
+              stops:
+              - stationId: 1
+                distanceKm: 0
+                minutesFromStart: 0
+              - stationId: 7
+                distanceKm: 75
+                minutesFromStart: 90
+      security:
+      - bearerAuth: []
+  /lines/{id}:
+    get:
+      tags:
+      - Lignes
+      summary: Consulter un élément
+      responses:
+        '200':
+          description: Succès
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+    put:
+      tags:
+      - Lignes
+      summary: Modifier [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                pricePerKm:
+                  type: integer
+                stops:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      stationId:
+                        type: integer
+                      distanceKm:
+                        type: integer
+                      minutesFromStart:
+                        type: integer
+            example: *id004
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Lignes
+      summary: Supprimer [administrateur]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /vehicles:
+    get:
+      tags:
+      - Véhicules
+      summary: Lister les véhicules [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: *id002
+      - name: minCapacity
+        in: query
+        required: false
+        schema: *id001
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Véhicules
+      summary: Créer [administrateur]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plateNumber:
+                  type: string
+                model:
+                  type: string
+                capacity:
+                  type: integer
+            example: &id005
+              plateNumber: J7777K
+              model: Yutong ZK6122
+              capacity: 50
+      security:
+      - bearerAuth: []
+  /vehicles/{id}:
+    get:
+      tags:
+      - Véhicules
+      summary: Consulter un élément [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Véhicules
+      summary: Modifier [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plateNumber:
+                  type: string
+                model:
+                  type: string
+                capacity:
+                  type: integer
+            example: *id005
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Véhicules
+      summary: Supprimer [administrateur]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /trips:
+    get:
+      tags:
+      - Trajets
+      summary: 'Lister les trajets (recherche : from, to, date)'
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: from
+        in: query
+        required: false
+        schema: *id001
+      - name: to
+        in: query
+        required: false
+        schema: *id001
+      - name: date
+        in: query
+        required: false
+        schema: *id002
+      - name: lineId
+        in: query
+        required: false
+        schema: *id001
+      - name: status
+        in: query
+        required: false
+        schema: *id002
+    post:
+      tags:
+      - Trajets
+      summary: Créer [administrateur]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lineId:
+                  type: integer
+                vehicleId:
+                  type: integer
+                departureAt:
+                  type: string
+            example: &id006
+              lineId: 1
+              vehicleId: 2
+              departureAt: '2027-01-15T07:00:00+02:00'
+      security:
+      - bearerAuth: []
+  /trips/{id}:
+    get:
+      tags:
+      - Trajets
+      summary: Consulter un élément
+      responses:
+        '200':
+          description: Succès
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+    put:
+      tags:
+      - Trajets
+      summary: Modifier [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lineId:
+                  type: integer
+                vehicleId:
+                  type: integer
+                departureAt:
+                  type: string
+            example: *id006
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Trajets
+      summary: Supprimer [administrateur]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /users:
+    get:
+      tags:
+      - Utilisateurs
+      summary: Lister les utilisateurs [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: *id002
+      - name: role
+        in: query
+        required: false
+        schema: *id002
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Utilisateurs
+      summary: Créer [administrateur]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                email:
+                  type: string
+                role:
+                  type: string
+                password:
+                  type: string
+            example:
+              fullName: Agent Guichet
+              email: agent@busapp.bi
+              role: user
+              password: Secret123
+      security:
+      - bearerAuth: []
+  /users/{id}:
+    get:
+      tags:
+      - Utilisateurs
+      summary: Consulter un élément [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Utilisateurs
+      summary: Modifier [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                email:
+                  type: string
+                role:
+                  type: string
+            example:
+              fullName: Agent Guichet
+              email: agent@busapp.bi
+              role: admin
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Utilisateurs
+      summary: Supprimer [administrateur]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /passengers:
+    get:
+      tags:
+      - Passagers
+      summary: Lister les passagers [connecté]
+      responses:
+        '200':
+          description: Succès
+        '400':
+          description: Paramètres ou JSON invalides
+        '401':
+          description: Non authentifié
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: q
+        in: query
+        required: false
+        schema: *id002
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Passagers
+      summary: Créer [connecté]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                phone:
+                  type: string
+            example: &id007
+              fullName: Claudine Uwimana
+              phone: +257 79 123 456
+      security:
+      - bearerAuth: []
+  /passengers/{id}:
+    get:
+      tags:
+      - Passagers
+      summary: Consulter un élément [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Passagers
+      summary: Modifier [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                phone:
+                  type: string
+            example: *id007
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Passagers
+      summary: Supprimer [connecté]
+      responses:
+        '204':
+          description: Succès sans contenu
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /reservations:
+    get:
+      tags:
+      - Réservations
+      summary: Mes réservations (toutes pour un admin) [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      - name: status
+        in: query
+        required: false
+        schema: *id002
+      - name: tripId
+        in: query
+        required: false
+        schema: *id001
+      - name: userId
+        in: query
+        required: false
+        schema: *id001
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Réservations
+      summary: Réserver un ou plusieurs sièges [connecté]
+      responses:
+        '201':
+          description: Créé
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tripId:
+                  type: integer
+                fromStationId:
+                  type: integer
+                toStationId:
+                  type: integer
+                seats:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      passengerId:
+                        type: integer
+                      seatNumber:
+                        type: integer
+            example:
+              tripId: 2
+              fromStationId: 1
+              toStationId: 6
+              seats:
+              - passengerId: 1
+                seatNumber: 12
+      security:
+      - bearerAuth: []
+  /reservations/{id}:
+    get:
+      tags:
+      - Réservations
+      summary: Consulter une réservation [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Réservations
+      summary: Annuler la réservation [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /tickets/{id}:
+    get:
+      tags:
+      - Billets
+      summary: Billet avec QR code [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Billets
+      summary: Changer de siège ou de passager [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '422':
+          description: Données invalides
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                passengerId:
+                  type: integer
+                seatNumber:
+                  type: integer
+            example:
+              passengerId: 1
+              seatNumber: 14
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Billets
+      summary: Annuler un seul billet [connecté]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '404':
+          description: Introuvable
+        '409':
+          description: Conflit (siège pris, doublon, élément utilisé)
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      security:
+      - bearerAuth: []
+  /stats/occupancy:
+    get:
+      tags:
+      - Statistiques
+      summary: Taux de remplissage par trajet [administrateur]
+      responses:
+        '200':
+          description: Succès
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès refusé
+        '500':
+          description: Erreur serveur
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: limit
+        in: query
+        required: false
+        schema: *id001
+      security:
+      - bearerAuth: []
