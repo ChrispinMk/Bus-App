@@ -1,0 +1,27 @@
+graph MCD {
+  graph [rankdir=TB, nodesep=0.3, ranksep=0.4, dpi=200, fontname="DejaVu Sans"];
+  node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=10];
+  node [shape=record, style=filled, fillcolor="#eef5f2"];
+  U [label="{UTILISATEUR|id\lnom\lemail (unique)\lmot de passe haché\lrôle\l}"];
+  P [label="{PASSAGER|id\lnom\ltéléphone\l}"];
+  R [label="{RÉSERVATION|id\lprix unitaire\lstatut\l}"];
+  B [label="{BILLET|id\lnuméro (unique)\lnuméro de siège\lstatut\l}"];
+  T [label="{TRAJET|id\ldate et heure de départ\lstatut\l}"];
+  L [label="{LIGNE|id\lcode (unique)\lnom\lprix par km\l}"];
+  S [label="{STATION|id\lnom (unique)\lville\ladresse\l}"];
+  V [label="{VÉHICULE|id\lplaque (unique)\lmodèle\lcapacité\l}"];
+  node [shape=ellipse, fillcolor="#fdf0d0"];
+  enregistre; effectue; contient; voyage; concerne; occupe; suit; utilise; monte; descend;
+  arret [label="ARRÊTER\nposition, distance_km,\nminutes"];
+  U -- enregistre [label="0,n"]; enregistre -- P [label="1,1"];
+  U -- effectue [label="0,n"]; effectue -- R [label="1,1"];
+  R -- contient [label="1,n"]; contient -- B [label="1,1"];
+  P -- voyage [label="0,n"]; voyage -- B [label="1,1"];
+  R -- concerne [label="1,1"]; concerne -- T [label="0,n"];
+  B -- occupe [label="1,1"]; occupe -- T [label="0,n"];
+  T -- suit [label="1,1"]; suit -- L [label="0,n"];
+  T -- utilise [label="1,1"]; utilise -- V [label="0,n"];
+  L -- arret [label="2,n"]; arret -- S [label="0,n"];
+  R -- monte [label="1,1"]; monte -- S [label="0,n"];
+  R -- descend [label="1,1"]; descend -- S [label="0,n"];
+}

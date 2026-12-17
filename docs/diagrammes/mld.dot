@@ -1,0 +1,17 @@
+digraph MLD {
+  graph [rankdir=LR, nodesep=0.3, ranksep=0.9, dpi=200];
+  node [shape=record, fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#eef5f2"];
+  users [label="{users|<id>id PK\lfull_name\lemail UQ\lpassword_hash\lrole\ltoken_version\l}"];
+  passengers [label="{passengers|<id>id PK\luser_id FK\lfull_name\lphone\l}"];
+  stations [label="{stations|<id>id PK\lname UQ\lcity\laddress\l}"];
+  lines [label="{lines|<id>id PK\lcode UQ\lname\lprice_per_km\l}"];
+  line_stops [label="{line_stops|<id>id PK\lline_id FK\lstation_id FK\lposition\ldistance_km\lminutes_from_start\l}"];
+  vehicles [label="{vehicles|<id>id PK\lplate_number UQ\lmodel\lcapacity\l}"];
+  trips [label="{trips|<id>id PK\lline_id FK\lvehicle_id FK\ldeparture_at\lstatus\l}"];
+  reservations [label="{reservations|<id>id PK\luser_id FK\ltrip_id FK\lfrom_station_id FK\lto_station_id FK\lunit_price\lstatus\l}"];
+  tickets [label="{tickets|<id>id PK\lreservation_id FK\ltrip_id FK\lpassenger_id FK\lseat_number\lnumber UQ\lstatus\l|UNIQUE (trip_id, seat_number)\lsi status = 'active'\l}"];
+  edge [color="#0f5c46"];
+  passengers -> users; line_stops -> lines; line_stops -> stations; trips -> lines; trips -> vehicles;
+  reservations -> users; reservations -> trips; reservations -> stations [label="départ / arrivée"];
+  tickets -> reservations; tickets -> trips; tickets -> passengers;
+}
